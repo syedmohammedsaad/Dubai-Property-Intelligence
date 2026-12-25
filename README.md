@@ -32,6 +32,19 @@ CSV or XLSX exported from the official DLD transactions dataset. DLD field names
 ## Interpretation
 Transaction prices are observed registered transaction values, not asking prices or guaranteed valuations. A transaction-based yield cannot be calculated from sales data alone; rental yield is shown only if the user supplies a separate real DLD rental dataset and maps its rent field. The project will not infer missing rents.
 
+## Dashboard preview
+
+![DUBAI PROPERTY INTELLIGENCE interface preview](assets/dashboard-preview.svg)
+
+> This is an illustrative interface preview, not a screenshot of a running deployment. Charts and metrics populate only after the app connects to or receives the official source data.
+
+## Deployment
+
+- **Target Streamlit URL:** [https://dubai-property-intelligence.streamlit.app](https://dubai-property-intelligence.streamlit.app) — reserved as the intended public URL; it is **not live until Community Cloud deployment is completed**.
+- **Deploy from GitHub:** [Open Streamlit Community Cloud](https://share.streamlit.io/).
+- Entrypoint: `app.py` · Branch: `main` · Dependencies: `requirements.txt`.
+- Step-by-step instructions: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Stack
 Python · Streamlit · Pandas · Plotly · OpenPyXL
 
