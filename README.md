@@ -1,24 +1,23 @@
 # Dubai Property Intelligence
 ### DLD transaction analytics | A property-market research workbench
 
-An analyst-facing product for exploring Dubai real-estate transactions using official Dubai Land Department (DLD) open-data releases. The app accepts the official DLD transaction export and transforms it into transparent market indicators.
+An analyst-facing product for exploring Dubai real-estate transactions using official Dubai Land Department (DLD) open-data releases.
 
-> **Data integrity:** No fabricated properties, transaction prices, rents or yields are bundled. Use the real CSV/XLSX file downloaded from the official Data.Dubai / Dubai Pulse / DLD open-data portal. The interface validates columns and refuses to calculate a metric when its required fields are absent.
+> **Data integrity:** Upload a genuine CSV/XLSX export from the official Data.Dubai / Dubai Pulse / DLD catalogue. No fabricated properties, transaction prices, rents or yields are bundled.
 
 ## Capabilities
-- Transaction volume and total disclosed transaction value.
-- Median price per square foot / square metre when area and amount are present.
-- Area, property type, transaction type and time-period comparisons.
-- Price distribution and trend charts.
-- CSV export of filtered official records.
-- Data-quality panel showing date coverage, missing values and row counts.
+- Transaction counts and total disclosed transaction value.
+- Median transaction value.
+- Median value per source area unit when transaction amount and area are present. The app does not assume square feet versus square metres; verify the source unit.
+- Area/community and property-type comparisons when those fields are included.
+- Time trends, value distribution and CSV export.
+- Data-quality panel for source coverage and parsed records.
 
 ## Data source
 - Publisher: Dubai Land Department (DLD).
-- Official Dubai open-data platform: https://data.dubai/
-- Dubai Pulse dataset catalogue: https://www.dubaipulse.gov.ae/data/dld-transactions
-- Data.Dubai provides open datasets and official statistics; some shared datasets require an access request. Download the publicly available DLD transactions extract and upload it in the app.
-- Attribution: Dubai Land Department / Dubai Pulse. Respect the dataset's licence and terms.
+- [Official Dubai open-data platform](https://data.dubai/)
+- [Dubai Pulse DLD transactions catalogue](https://www.dubaipulse.gov.ae/data/dld-transactions)
+- Some datasets may require an access request. Follow the dataset licence and attribution requirements.
 
 ## Run locally
 ```bash
@@ -27,26 +26,20 @@ streamlit run app.py
 ```
 
 ## Expected input
-CSV or XLSX exported from the official DLD transactions dataset. DLD field names may change across releases. The app includes a column-mapping screen for common variants rather than silently assuming a schema. Required concepts: transaction date and transaction amount. Area and property type are optional for the corresponding analysis.
-
-## Interpretation
-Transaction prices are observed registered transaction values, not asking prices or guaranteed valuations. A transaction-based yield cannot be calculated from sales data alone; rental yield is shown only if the user supplies a separate real DLD rental dataset and maps its rent field. The project will not infer missing rents.
+CSV or XLSX from the official DLD transactions dataset. Map the transaction date and amount columns. Area, community and property type are optional. Confirm the unit and semantics of every mapped field against the source metadata before using the metrics.
 
 ## Dashboard preview
+![Dubai Property Intelligence interface preview](assets/dashboard-preview.svg)
 
-![DUBAI PROPERTY INTELLIGENCE interface preview](assets/dashboard-preview.svg)
-
-> This is an illustrative interface preview, not a screenshot of a running deployment. Charts and metrics populate only after the app connects to or receives the official source data.
+> Illustrative interface preview only; not a screenshot of a running app.
 
 ## Deployment
-
-- **Target Streamlit URL:** [https://dubai-property-intelligence.streamlit.app](https://dubai-property-intelligence.streamlit.app) — reserved as the intended public URL; it is **not live until Community Cloud deployment is completed**.
-- **Deploy from GitHub:** [Open Streamlit Community Cloud](https://share.streamlit.io/).
 - Entrypoint: `app.py` · Branch: `main` · Dependencies: `requirements.txt`.
-- Step-by-step instructions: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- [Deploy with Streamlit Community Cloud](https://share.streamlit.io/).
+- Intended URL: `https://dubai-property-intelligence.streamlit.app` (only valid if available and assigned during deployment).
+
+## Interpretation limits
+Registered transaction values are not asking prices or guaranteed valuations. Rental yield cannot be calculated from sales records alone. The app does not infer missing rents or market values.
 
 ## Stack
 Python · Streamlit · Pandas · Plotly · OpenPyXL
-
-## Portfolio value
-Demonstrates requirements thinking, data ingestion, data validation, KPI design, market segmentation, exploratory analytics, and clear communication of data limitations.
