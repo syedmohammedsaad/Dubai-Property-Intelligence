@@ -23,11 +23,13 @@ div[data-testid="stMetric"]{background:#11182a;border:1px solid #303b59;padding:
 <div class="hero"><div class="eyebrow">DUBAI REAL ESTATE · OFFICIAL DLD DATA</div><h1>Property Intelligence</h1><p>Registered market activity · Community benchmarks · Property mix</p></div>
 """,unsafe_allow_html=True)
 st.caption("Publisher: Dubai Land Department (DLD) · Source extract dated 28 December 2026 · Currency: AED")
-with st.sidebar:
-    st.header("Market filters")
-    metric=st.selectbox("Monthly measure",["source_records","distinct_reference_numbers","reported_value_sum_aed","median_record_value_aed"],format_func=lambda x:{"source_records":"Source records","distinct_reference_numbers":"Distinct reference numbers","reported_value_sum_aed":"Sum of reported row values (AED)","median_record_value_aed":"Median row value (AED)"}[x])
-    st.download_button("Download monthly summary",monthly.drop(columns=["month_date"]).to_csv(index=False).encode(),"dld_monthly_2026_summary.csv","text/csv")
-    st.download_button("Download top-area summary",areas.to_csv(index=False).encode(),"dld_top_areas_2026.csv","text/csv")
+st.subheader("Market filters")
+metric_labels={"source_records":"Source records","distinct_reference_numbers":"Distinct references","reported_value_sum_aed":"Reported value (AED)","median_record_value_aed":"Median value (AED)"}
+metric=st.radio("Monthly measure",list(metric_labels),format_func=lambda x:metric_labels[x],horizontal=True,key="property_metric",help="Tap a measure to update the monthly chart. No typing or search field is required.")
+with st.expander("Downloads"):
+    d1,d2=st.columns(2)
+    d1.download_button("Download monthly summary",monthly.drop(columns=["month_date"]).to_csv(index=False).encode(),"dld_monthly_2026_summary.csv","text/csv",use_container_width=True)
+    d2.download_button("Download top-area summary",areas.to_csv(index=False).encode(),"dld_top_areas_2026.csv","text/csv",use_container_width=True)
 
 records=int(monthly.source_records.sum())
 refs=int(monthly.distinct_reference_numbers.sum())
