@@ -1,88 +1,95 @@
+from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from data_utils import (DATE_CANDIDATES, AMOUNT_CANDIDATES, AREA_CANDIDATES, COMMUNITY_CANDIDATES, TYPE_CANDIDATES, find_column, read_property_file, prepare_transactions)
+from data_utils import read_property_file, prepare_transactions
 
 st.set_page_config(page_title="Dubai Property Intelligence",page_icon="🏙️",layout="wide")
-st.markdown("<div style='padding:22px 26px;border-radius:18px;background:linear-gradient(110deg,#172554,#7c3aed);color:white'><div style='font-size:13px;letter-spacing:2px'>DUBAI REAL ESTATE ANALYTICS</div><h1 style='margin:6px 0;color:white'>Property Intelligence</h1><div>Transaction evidence · Area benchmarking · Market research</div></div>",unsafe_allow_html=True)
-st.caption("Official Dubai Land Department transaction data · No synthetic transactions")
-st.markdown("[DLD official real-estate data and CSV downloads](https://dubailand.gov.ae/en/open-data/real-estate-data/) · [Data.Dubai](https://data.dubai/) · [Dubai Pulse DLD catalogue](https://www.dubaipulse.gov.ae/data/dld-transactions)")
-st.info("The Data.Dubai URL returned an access-rejection page during testing. Use the DLD official Real Estate Data page and its Transactions → Download as CSV option where available.")
-uploaded=st.file_uploader("Upload an official DLD transaction export (CSV or XLSX)",type=["csv","xlsx"])
-if uploaded is None:
-    st.info("Upload a real DLD transaction export to activate the analysis. No demo transactions are generated.")
-    st.markdown("**Expected DLD transaction fields**: Transaction Date, Amount, Transaction Size (sq.m), Property Size (sq.m), Area, Property Type, Master Project and Project.")
-    st.stop()
-try:
-    raw=read_property_file(uploaded)
-    st.success(f"Loaded {len(raw):,} source rows · {len(raw.columns)} columns")
-except Exception as exc:
-    st.error(f"Unable to read the source file: {exc}")
-    st.stop()
-
-cols=list(raw.columns)
-def default(candidates):
-    found=find_column(cols,candidates)
-    return cols.index(found)+1 if found in cols else 0
-
-st.subheader("Map source columns")
-a,b,c=st.columns(3)
-with a: date_col=st.selectbox("Transaction date",["—"]+cols,index=default(DATE_CANDIDATES))
-with b: amount_col=st.selectbox("Transaction amount (AED)",["—"]+cols,index=default(AMOUNT_CANDIDATES))
-with c: area_col=st.selectbox("Area measurement (sq.m)",["—"]+cols,index=default(AREA_CANDIDATES))
-d,e=st.columns(2)
-with d: community_col=st.selectbox("Community / area",["—"]+cols,index=default(COMMUNITY_CANDIDATES))
-with e: type_col=st.selectbox("Property type",["—"]+cols,index=default(TYPE_CANDIDATES))
-if date_col=="—" or amount_col=="—":
-    st.warning("Transaction date and amount are required. Choose the correct source columns.")
-    st.stop()
-try:
-    df=prepare_transactions(raw,date_col,amount_col,area_col if area_col!="—" else None,community_col if community_col!="—" else None,type_col if type_col!="—" else None)
-except Exception as exc:
-    st.error(str(exc))
-    st.stop()
-
-min_d,max_d=df.transaction_date.min().date(),df.transaction_date.max().date()
-date_range=st.date_input("Transaction date range",value=(min_d,max_d),min_value=min_d,max_value=max_d)
-if isinstance(date_range,tuple) and len(date_range)==2:
-    df=df[(df.transaction_date.dt.date>=date_range[0])&(df.transaction_date.dt.date<=date_range[1])]
-if "community" in df:
-    choices=sorted(df.community.dropna().unique())
-    selected=st.multiselect("Filter communities / areas",choices)
-    if selected: df=df[df.community.isin(selected)]
-if df.empty:
-    st.warning("No records match the selected filters.")
-    st.stop()
-
+ROOT=Path(__file__).parent
+DATA=ROOT/"data"
+monthly=pd.read_csv(DATA/"dld_monthly_2026.csv")
+areas=pd.read_csv(DATA/"dld_top_areas_2026.csv")
+types=pd.read_csv(DATA/"dld_property_types_2026.csv")
+monthly["month_date"]=pd.to_datetime(monthly.month+"-01")
+st.markdown("""
+<style>
+.block-container{padding-top:2rem;padding-bottom:3rem;max-width:1450px}
+.hero{padding:28px 32px;border-radius:18px;background:linear-gradient(115deg,#172554,#6941a5);color:#fff;margin-bottom:18px}
+.hero .eyebrow{font-size:11px;letter-spacing:2px;color:#d9c8ff;font-weight:700}
+.hero h1{font-size:38px;margin:6px 0;color:#fff}
+.hero p{margin:0;color:#eee8ff}
+div[data-testid="stMetric"]{background:#11182a;border:1px solid #303b59;padding:16px;border-radius:14px}
+</style>
+<div class="hero"><div class="eyebrow">DUBAI REAL ESTATE · OFFICIAL DLD DATA</div><h1>Property Intelligence</h1><p>Registered market activity · Community benchmarks · Property mix</p></div>
+""",unsafe_allow_html=True)
+st.caption("Publisher: Dubai Land Department (DLD) · Source extract dated 28 December 2026 · Currency: AED")
+with st.sidebar:
+    st.header("Market filters")
+    metric=st.selectbox("Monthly measure",["source_records","distinct_reference_numbers","reported_value_sum_aed","median_record_value_aed"],format_func=lambda x:{"source_records":"Source records","distinct_reference_numbers":"Distinct reference numbers","reported_value_sum_aed":"Sum of reported row values (AED)","median_record_value_aed":"Median row value (AED)"}[x])
+    st.download_button("Download monthly summary",monthly.drop(columns=["month_date"]).to_csv(index=False).encode(),"dld_monthly_2026_summary.csv","text/csv")
+    st.download_button("Download top-area summary",areas.to_csv(index=False).encode(),"dld_top_areas_2026.csv","text/csv")
+records=int(monthly.source_records.sum())
+refs=int(monthly.distinct_reference_numbers.sum())
+value=float(monthly.reported_value_sum_aed.sum())
 k1,k2,k3,k4=st.columns(4)
-k1.metric("Transactions",f"{len(df):,}")
-k2.metric("Total transaction value",f"AED {df.amount_aed.sum()/1e9:,.2f}B")
-k3.metric("Median transaction value",f"AED {df.amount_aed.median():,.0f}")
-if "area_sqm" in df and df.area_sqm.gt(0).any():
-    k4.metric("Median price / sq.m",f"AED {df.loc[df.area_sqm.gt(0),'amount_aed'].div(df.loc[df.area_sqm.gt(0),'area_sqm']).median():,.0f}")
-else:
-    k4.metric("Median price / sq.m","Not available")
+k1.metric("Source records",f"{records:,}")
+k2.metric("Distinct reference numbers*",f"{refs:,}")
+k3.metric("Sum of reported row values",f"AED {value/1e9:,.1f}B")
+k4.metric("Coverage","Jan–28 Dec 2026")
+st.caption("*Distinct reference numbers are counted within each month; repeated references can appear in multiple source rows. Values are preserved at source-row level.")
+
+st.subheader("Monthly market activity")
+fig=px.bar(monthly,x="month_date",y=metric,labels={"month_date":"Month",metric:metric.replace("_"," ").title()},text_auto=".2s")
+fig.update_layout(xaxis_title=None,margin=dict(t=20,b=10))
+st.plotly_chart(fig,use_container_width=True)
 
 left,right=st.columns(2)
 with left:
-    monthly=df.set_index("transaction_date").resample("MS").agg(transactions=("amount_aed","size"),value_aed=("amount_aed","sum")).reset_index()
-    st.subheader("Market activity over time")
-    st.plotly_chart(px.bar(monthly,x="transaction_date",y="transactions",labels={"transaction_date":"Month","transactions":"Transactions"}),use_container_width=True)
+    st.subheader("Most active communities")
+    st.plotly_chart(px.bar(areas.sort_values("source_records"),x="source_records",y="community",orientation="h",labels={"source_records":"Source records","community":"Community"}),use_container_width=True)
 with right:
-    st.subheader("Transaction value distribution")
-    st.plotly_chart(px.histogram(df,x="amount_aed",nbins=45,labels={"amount_aed":"Transaction value (AED)"}),use_container_width=True)
-if "community" in df:
-    st.subheader("Community benchmark")
-    bench=df.groupby("community").agg(transactions=("amount_aed","size"),median_value_aed=("amount_aed","median")).reset_index().sort_values("transactions",ascending=False).head(20)
-    st.plotly_chart(px.bar(bench,x="community",y="median_value_aed",hover_data=["transactions"],labels={"community":"Community","median_value_aed":"Median transaction (AED)"}),use_container_width=True)
-if "property_type" in df:
     st.subheader("Property type mix")
-    type_mix=df.groupby("property_type").size().reset_index(name="transactions").sort_values("transactions",ascending=False)
-    st.plotly_chart(px.bar(type_mix,x="property_type",y="transactions"),use_container_width=True)
-with st.expander("Data quality and source audit"):
-    st.write({"source_file":uploaded.name,"source_rows":len(raw),"valid_transaction_rows":len(df),"date_start":str(df.transaction_date.min().date()),"date_end":str(df.transaction_date.max().date()),"mapped_date_column":date_col,"mapped_amount_column":amount_col,"mapped_area_column":area_col,"area_unit":"square metres only when the selected source column explicitly states sq.m","missing_or_invalid_source_values":int(len(raw)-len(df))})
-    st.dataframe(raw.head(20),use_container_width=True)
-st.dataframe(df.sort_values("transaction_date",ascending=False),use_container_width=True,hide_index=True)
-st.download_button("Download filtered transaction records",df.to_csv(index=False).encode("utf-8"),"dubai_dld_filtered_transactions.csv","text/csv")
-with st.expander("Interpretation limits"):
-    st.warning("Registered transaction prices are not asking prices or guaranteed valuations. Rental yield requires a separate genuine rent dataset. Do not compare per-area metrics unless the source measurement unit is confirmed.")
+    st.plotly_chart(px.pie(types,names="property_type",values="source_records",hole=.58),use_container_width=True)
+
+st.subheader("Community benchmark")
+st.dataframe(areas.rename(columns={"community":"Community","source_records":"Source records","distinct_reference_numbers":"Distinct reference numbers","reported_value_sum_aed":"Sum of reported row values (AED)","median_record_value_aed":"Median row value (AED)"}),use_container_width=True,hide_index=True)
+
+st.subheader("Explore full DLD transaction export")
+st.write("Upload the original DLD CSV/XLSX to run transaction-level detail analysis. The 50 MB source file is not duplicated in this repository; bundled charts use source-derived aggregate extracts.")
+uploaded=st.file_uploader("Optional: upload full DLD transactions CSV/XLSX",type=["csv","xlsx"])
+if uploaded is not None:
+    try:
+        raw=read_property_file(uploaded)
+        date_col="INSTANCE_DATE" if "INSTANCE_DATE" in raw else None
+        amount_col="TRANS_VALUE" if "TRANS_VALUE" in raw else None
+        area_col="ACTUAL_AREA" if "ACTUAL_AREA" in raw else None
+        community_col="AREA_EN" if "AREA_EN" in raw else None
+        type_col="PROP_TYPE_EN" if "PROP_TYPE_EN" in raw else None
+        if not date_col or not amount_col:
+            st.error("The uploaded file must include INSTANCE_DATE and TRANS_VALUE.")
+        else:
+            detail=prepare_transactions(raw,date_col,amount_col,area_col,community_col,type_col)
+            st.success(f"Loaded {len(raw):,} source rows; {len(detail):,} rows have valid dates and numeric values.")
+            lo,hi=detail.transaction_date.min().date(),detail.transaction_date.max().date()
+            period=st.date_input("Detail date range",value=(lo,hi),min_value=lo,max_value=hi)
+            if isinstance(period,tuple) and len(period)==2:
+                detail=detail[(detail.transaction_date.dt.date>=period[0])&(detail.transaction_date.dt.date<=period[1])]
+            st.metric("Filtered source rows",f"{len(detail):,}")
+            if "community" in detail:
+                community=st.selectbox("Community detail",["All"]+sorted(detail.community.dropna().unique()))
+                if community!="All": detail=detail[detail.community.eq(community)]
+            st.dataframe(detail.sort_values("transaction_date",ascending=False).head(5000),use_container_width=True,hide_index=True)
+            st.download_button("Download filtered detail (first 5,000 rows)",detail.head(5000).to_csv(index=False).encode(),"dld_filtered_detail.csv","text/csv")
+    except Exception as exc:
+        st.error(f"Could not process the DLD file: {exc}")
+
+with st.expander("Data provenance and limitations"):
+    st.markdown("""
+    - Publisher: Dubai Land Department.
+    - Source: DLD Real Estate Transactions CSV downloaded on 28 December 2026.
+    - Coverage in supplied file: 1 January–28 December 2026; this is not a 2024–2026 history.
+    - The source has 213,792 rows and 206,633 distinct transaction reference numbers. Repeated references can have differing row values, so the dashboard does not deduplicate or claim a unique-transaction value total.
+    - The reported-value sum is calculated across source rows and may not equal a deduplicated registered transaction total.
+    - Rental yield, asking prices and property valuations are not inferred from sales transaction data.
+    """)
+st.caption("Built with Python · Pandas · Plotly · Streamlit")
