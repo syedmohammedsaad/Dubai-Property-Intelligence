@@ -9,12 +9,11 @@ An analyst-facing Streamlit application for exploring Dubai real-estate transact
 [Open Dubai Property Intelligence](https://dubai-property-intelligence-jwjwoeml5jjnsuhqxebekt.streamlit.app/)
 
 ## Capabilities
-- Transaction counts and total disclosed transaction value, when those fields are present.
-- Median transaction value.
-- Median value per source area unit when amount and area fields are available.
-- Area/community and property-type comparisons when included in the uploaded source.
-- Time trends, value distribution and CSV export.
-- Data-quality checks for source coverage and parsed records.
+- Monthly source-record activity and distinct transaction-reference counts.
+- Community activity benchmarks and property-type mix.
+- Source-row value summaries, clearly labelled to avoid implying deduplicated transaction totals.
+- Optional upload of the full DLD CSV/XLSX for filtered record-level exploration.
+- Downloadable source-derived summary tables and coverage notes.
 
 ## Official data source and access
 - Publisher: Dubai Land Department (DLD).
