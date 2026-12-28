@@ -3,7 +3,7 @@
 
 An analyst-facing Streamlit application for exploring Dubai real-estate transactions from official Dubai Land Department (DLD) open-data exports.
 
-> **Current data-access status:** The Data.Dubai page tested during setup returned an access-rejection message in the user's browser. This is a portal-side access restriction; it is not evidence that a DLD dataset was successfully downloaded. The app therefore relies on a genuine CSV/XLSX export supplied by the analyst. No fabricated properties, transaction prices, rents or yields are bundled.
+> **Bundled data:** The dashboard opens with aggregate summaries derived from the genuine DLD transactions CSV downloaded on 28 December 2026. The supplied file contains 213,792 source rows covering 1 January–28 December 2026. Historical 2024–2025 records were not accessible during setup, so the dashboard is explicitly labelled 2026-only. No fabricated property data is bundled.
 
 ## Live deployment
 [Open Dubai Property Intelligence](https://dubai-property-intelligence-jwjwoeml5jjnsuhqxebekt.streamlit.app/)
