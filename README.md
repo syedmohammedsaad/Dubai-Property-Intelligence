@@ -9,6 +9,7 @@ An analyst-facing Streamlit application for exploring Dubai real-estate transact
 [Open Dubai Property Intelligence](https://dubai-property-intelligence-jwjwoeml5jjnsuhqxebekt.streamlit.app/)
 
 ## Capabilities
+- Tap-to-select monthly measures (no searchable dropdown or keyboard input).
 - Monthly source-record activity and distinct transaction-reference counts.
 - Community activity benchmarks and property-type mix.
 - Source-row value summaries, clearly labelled to avoid implying deduplicated transaction totals.
