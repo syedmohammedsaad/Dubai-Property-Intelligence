@@ -4,7 +4,7 @@ import plotly.express as px
 import streamlit as st
 from data_utils import read_property_file, prepare_transactions
 
-st.set_page_config(page_title="Dubai Property Intelligence",page_icon="🏙️",layout="wide")
+st.set_page_config(page_title="Dubai Property Intelligence",page_icon="🏙️",layout="wide", initial_sidebar_state="collapsed")
 ROOT=Path(__file__).parent
 DATA=ROOT/"data"
 monthly=pd.read_csv(DATA/"dld_monthly_2026.csv")
@@ -13,7 +13,8 @@ types=pd.read_csv(DATA/"dld_property_types_2026.csv")
 monthly["month_date"]=pd.to_datetime(monthly.month+"-01")
 st.markdown("""
 <style>
-.block-container{padding-top:2rem;padding-bottom:3rem;max-width:1450px}
+.block-container{padding:1.5rem clamp(1rem,3vw,2.5rem) 3rem;max-width:1500px}
+@media(max-width:760px){.block-container{padding:1rem .85rem 2rem}.hero{padding:20px 18px!important}.hero h1{font-size:clamp(25px,7vw,34px)!important}.hero p{font-size:13px}div[data-testid="stMetric"]{padding:10px!important}div[data-testid="stMetricLabel"] p{font-size:12px!important}div[data-testid="stMetricValue"]{font-size:clamp(17px,4.5vw,25px)!important;white-space:normal!important;overflow-wrap:anywhere}section[data-testid="stSidebar"]{min-width:0!important}}
 .hero{padding:28px 32px;border-radius:18px;background:linear-gradient(115deg,#172554,#6941a5);color:#fff;margin-bottom:18px}
 .hero .eyebrow{font-size:11px;letter-spacing:2px;color:#d9c8ff;font-weight:700}
 .hero h1{font-size:38px;margin:6px 0;color:#fff}
@@ -31,7 +32,7 @@ with st.sidebar:
 records=int(monthly.source_records.sum())
 refs=int(monthly.distinct_reference_numbers.sum())
 value=float(monthly.reported_value_sum_aed.sum())
-k1,k2,k3,k4=st.columns(4)
+k1,k2=st.columns(2)\nk3,k4=st.columns(2)
 k1.metric("Source records",f"{records:,}")
 k2.metric("Distinct reference numbers*",f"{refs:,}")
 k3.metric("Sum of reported row values",f"AED {value/1e9:,.1f}B")
@@ -41,7 +42,7 @@ st.caption("*Distinct reference numbers are counted within each month; repeated 
 st.subheader("Monthly market activity")
 fig=px.bar(monthly,x="month_date",y=metric,labels={"month_date":"Month",metric:metric.replace("_"," ").title()},text_auto=".2s")
 fig.update_layout(xaxis_title=None,margin=dict(t=20,b=10))
-st.plotly_chart(fig,use_container_width=True)
+fig.update_layout(height=390,margin=dict(t=20,b=30),xaxis=dict(tickformat="%b %Y",tickangle=-35))\nst.plotly_chart(fig,use_container_width=True,config={"responsive":True,"displayModeBar":False})
 
 left,right=st.columns(2)
 with left:
