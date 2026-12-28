@@ -35,10 +35,11 @@ Upload a genuine CSV or XLSX export from the DLD transactions dataset. Map the t
 - Entrypoint: `app.py` · Branch: `main` · Dependencies: `requirements.txt`.
 - [Streamlit Community Cloud](https://share.streamlit.io/).
 
-## Dashboard preview
-![Dubai Property Intelligence interface preview](assets/dashboard-preview.svg)
+## Data visualisation preview
 
-> This is an illustrative interface preview, not a screenshot of the deployed application. The Data.Dubai access-denial screen supplied during testing is a source-portal diagnostic, not an app screenshot.
+![Dubai-Property-Intelligence source-data visualisation](assets/dashboard-preview.svg)
+
+> Static chart preview generated from the bundled repository CSV data. Open the live Streamlit dashboard above for the interactive version.
 
 ## Interpretation limits
 Registered transaction values are not asking prices or guaranteed valuations. Rental yield cannot be calculated from sales records alone. Price per area is meaningful only when the source area unit is confirmed. This dashboard is not a property valuation service.
